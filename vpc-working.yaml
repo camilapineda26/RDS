@@ -1,0 +1,123 @@
+#Description
+#Revision Number
+#Dec 11, 2025
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >
+  VPC-stacur3274 in us-west-2 spanning at least three Availability Zones with
+  public subnets, Internet gateway, and routing for internet access.
+
+Resources:
+  VPCstacur3274:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.0.0.0/16
+      EnableDnsHostnames: true
+      EnableDnsSupport: true
+      Tags:
+        - Key: Name
+          Value: VPC-stacur3274
+
+  InternetGateway:
+    Type: AWS::EC2::InternetGateway
+    Properties:
+      Tags:
+        - Key: Name
+          Value: IGW-VPC-stacur3274
+
+  VPCGatewayAttachment:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties:
+      InternetGatewayId: !Ref InternetGateway
+      VpcId: !Ref VPCstacur3274
+
+  PublicRouteTable:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref VPCstacur3274
+      Tags:
+        - Key: Name
+          Value: Public-RT-VPC-stacur3274
+
+  PublicRouteToInternet:
+    Type: AWS::EC2::Route
+    DependsOn: VPCGatewayAttachment
+    Properties:
+      RouteTableId: !Ref PublicRouteTable
+      DestinationCidrBlock: 0.0.0.0/0
+      GatewayId: !Ref InternetGateway
+
+  PublicSubnetA:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref VPCstacur3274
+      CidrBlock: 10.0.1.0/24
+      MapPublicIpOnLaunch: true
+      AvailabilityZone: !Select 
+        - 0
+        - !GetAZs ''
+      Tags:
+        - Key: Name
+          Value: Public-Subnet-A-VPC-stacur3274
+
+  PublicSubnetB:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref VPCstacur3274
+      CidrBlock: 10.0.2.0/24
+      MapPublicIpOnLaunch: true
+      AvailabilityZone: !Select 
+        - 1
+        - !GetAZs ''
+      Tags:
+        - Key: Name
+          Value: Public-Subnet-B-VPC-stacur3274
+
+  PublicSubnetC:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref VPCstacur3274
+      CidrBlock: 10.0.3.0/24
+      MapPublicIpOnLaunch: true
+      AvailabilityZone: !Select 
+        - 2
+        - !GetAZs ''
+      Tags:
+        - Key: Name
+          Value: Public-Subnet-C-VPC-stacur3274
+
+  PublicSubnetARouteTableAssociation:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      RouteTableId: !Ref PublicRouteTable
+      SubnetId: !Ref PublicSubnetA
+
+  PublicSubnetBRouteTableAssociation:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      RouteTableId: !Ref PublicRouteTable
+      SubnetId: !Ref PublicSubnetB
+
+  PublicSubnetCRouteTableAssociation:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      RouteTableId: !Ref PublicRouteTable
+      SubnetId: !Ref PublicSubnetC
+
+Outputs:
+  VPCId:
+    Description: ID of the created VPC-stacur3274
+    Value: !Ref VPCstacur3274
+    Export:
+      Name: VPC-stacur3274-Id
+
+  PublicSubnetAId:
+    Description: ID of Public Subnet A
+    Value: !Ref PublicSubnetA
+
+  PublicSubnetBId:
+    Description: ID of Public Subnet B
+    Value: !Ref PublicSubnetB
+
+  PublicSubnetCId:
+    Description: ID of Public Subnet C
+    Value: !Ref PublicSubnetC
